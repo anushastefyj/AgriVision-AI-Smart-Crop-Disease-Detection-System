@@ -1,0 +1,245 @@
+{
+  "info": {
+    "_postman_id": "agritech-api-v1",
+    "name": "AgriTech Crop Disease Detection API",
+    "description": "Complete Postman collection for testing the AgriTech FastAPI backend.\n\nBefore running:\n1. Set `base_url` variable to your server URL (default: http://localhost:8000)\n2. Set `api_key` variable to your API key (default: agritech-dev-key-2024)\n3. For image upload tests, select a leaf image file in the Body tab.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "version": "1.0.0"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8000",
+      "type": "string",
+      "description": "API server base URL. Change to your Render.com URL for production."
+    },
+    {
+      "key": "api_key",
+      "value": "agritech-dev-key-2024",
+      "type": "string",
+      "description": "API key for X-API-Key header authentication."
+    }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "item": [
+        {
+          "name": "GET /health",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/health",
+              "host": ["{{base_url}}"],
+              "path": ["health"]
+            },
+            "description": "Public health check endpoint. No API key required.\nReturns server status, model load state, model type, and uptime."
+          },
+          "response": [
+            {
+              "name": "Healthy Response",
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"status\": \"healthy\",\n  \"model_version\": \"1.0\",\n  \"model_loaded\": true,\n  \"model_type\": \"tflite\",\n  \"demo_mode\": false,\n  \"uptime_seconds\": 42.1\n}"
+            },
+            {
+              "name": "Demo Mode Response",
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"status\": \"healthy\",\n  \"model_version\": \"1.0\",\n  \"model_loaded\": false,\n  \"model_type\": \"demo\",\n  \"demo_mode\": true,\n  \"uptime_seconds\": 5.2\n}"
+            }
+          ]
+        },
+        {
+          "name": "GET / (Welcome)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/",
+              "host": ["{{base_url}}"],
+              "path": [""]
+            },
+            "description": "API welcome message. No auth required."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Crops",
+      "item": [
+        {
+          "name": "GET /crops",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-API-Key",
+                "value": "{{api_key}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/crops",
+              "host": ["{{base_url}}"],
+              "path": ["crops"]
+            },
+            "description": "Returns all supported crops and their disease classes.\nRequires X-API-Key header."
+          },
+          "response": []
+        },
+        {
+          "name": "GET /crops (No Auth - should return 401)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/crops",
+              "host": ["{{base_url}}"],
+              "path": ["crops"]
+            },
+            "description": "Test that /crops returns 401 when no API key is provided."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Prediction",
+      "item": [
+        {
+          "name": "POST /predict (Single Image)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-API-Key",
+                "value": "{{api_key}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": [],
+                  "description": "Select a leaf image file (JPEG, PNG, BMP, WebP). Max 5 MB."
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{base_url}}/predict",
+              "host": ["{{base_url}}"],
+              "path": ["predict"]
+            },
+            "description": "Upload a single leaf image to detect crop disease.\n\nReturns:\n- Detected disease name\n- Confidence score (0-1)\n- Severity level (High/Medium/Low/None)\n- Treatment advice\n- Prevention measures\n- Organic remedy\n- Telugu translations\n- Top-3 predictions"
+          },
+          "response": [
+            {
+              "name": "Success - Cotton Bollworm",
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"disease\": \"Cotton Bollworm\",\n  \"crop\": \"Cotton\",\n  \"confidence\": 0.924,\n  \"severity\": \"High\",\n  \"is_healthy\": false,\n  \"symptoms\": \"Bored entry holes in squares and bolls, shedding of unopened flower buds, frass at larval entry points.\",\n  \"treatment\": \"Apply Chlorpyrifos 20EC at 2ml/litre of water. Use Spinosad 45SC at 0.3ml/litre.\",\n  \"prevention\": \"Deploy pheromone traps at 5 per acre. Plant Bt-cotton varieties.\",\n  \"organic_remedy\": \"Spray Neem Seed Kernel Extract (NSKE) 5%.\",\n  \"telugu\": {\n    \"disease_name\": \"పత్తి బొంగురు పురుగు\",\n    \"crop_name\": \"పత్తి\",\n    \"severity\": \"అధికం\",\n    \"treatment\": \"క్లోర్పిరిఫాస్ 20EC 2ml/లీటరు నీటికి కలిపి చల్లాలి.\",\n    \"prevention\": \"పంట మార్పిడి చేయండి.\",\n    \"organic_remedy\": \"NSKE 5% చల్లండి.\"\n  },\n  \"top_predictions\": [\n    {\"rank\": 1, \"class_key\": \"Cotton__Bollworm\", \"disease\": \"Cotton Bollworm\", \"confidence\": 0.924},\n    {\"rank\": 2, \"class_key\": \"Cotton__Aphids\", \"disease\": \"Cotton Aphids\", \"confidence\": 0.051},\n    {\"rank\": 3, \"class_key\": \"Maize__Rust\", \"disease\": \"Maize Common Rust\", \"confidence\": 0.012}\n  ],\n  \"inference_time_ms\": 45.2,\n  \"model_version\": \"1.0\",\n  \"demo_mode\": false\n}"
+            },
+            {
+              "name": "Error - No API Key",
+              "status": "Unauthorized",
+              "code": 401,
+              "body": "{\n  \"error\": \"Missing API Key\",\n  \"detail\": \"Include your API key in the X-API-Key request header.\",\n  \"status_code\": 401\n}"
+            },
+            {
+              "name": "Error - Invalid Image",
+              "status": "Bad Request",
+              "code": 400,
+              "body": "{\n  \"error\": \"Bad Request\",\n  \"detail\": \"Unsupported file type 'application/pdf'. Accepted: JPEG, PNG, BMP, WebP, TIFF.\",\n  \"status_code\": 400\n}"
+            },
+            {
+              "name": "Error - Image Too Large",
+              "status": "Payload Too Large",
+              "code": 413,
+              "body": "{\n  \"error\": \"Payload Too Large\",\n  \"detail\": \"Image 'large_photo.jpg' is too large (7.3 MB). Maximum allowed: 5 MB.\",\n  \"status_code\": 413\n}"
+            }
+          ]
+        },
+        {
+          "name": "POST /predict/batch (Multiple Images)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-API-Key",
+                "value": "{{api_key}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "files",
+                  "type": "file",
+                  "src": [],
+                  "description": "First image file"
+                },
+                {
+                  "key": "files",
+                  "type": "file",
+                  "src": [],
+                  "description": "Second image file (add more 'files' entries for more images, max 10)"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{base_url}}/predict/batch",
+              "host": ["{{base_url}}"],
+              "path": ["predict", "batch"]
+            },
+            "description": "Upload 1-10 leaf images in a single request.\n\nEach image is processed independently. Failed images include an 'error' field.\n\nTo add more images in Postman: Add more 'files' form-data fields."
+          },
+          "response": [
+            {
+              "name": "Success - Batch Result",
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"predictions\": [\n    {\n      \"filename\": \"cotton_leaf.jpg\",\n      \"disease\": \"Cotton Bollworm\",\n      \"crop\": \"Cotton\",\n      \"confidence\": 0.924,\n      \"severity\": \"High\",\n      \"is_healthy\": false,\n      \"treatment\": \"Apply Chlorpyrifos 20EC at 2ml/litre.\",\n      \"prevention\": \"Deploy pheromone traps at 5 per acre.\",\n      \"telugu_disease_name\": \"పత్తి బొంగురు పురుగు\",\n      \"top_predictions\": [{\"rank\": 1, \"class_key\": \"Cotton__Bollworm\", \"disease\": \"Cotton Bollworm\", \"confidence\": 0.924}],\n      \"inference_time_ms\": 42.1,\n      \"error\": null\n    },\n    {\n      \"filename\": \"maize_leaf.jpg\",\n      \"disease\": \"Maize Common Rust\",\n      \"crop\": \"Maize\",\n      \"confidence\": 0.871,\n      \"severity\": \"Medium\",\n      \"is_healthy\": false,\n      \"treatment\": \"Apply Propiconazole 25EC at 1ml/litre.\",\n      \"prevention\": \"Plant rust-resistant hybrids.\",\n      \"telugu_disease_name\": \"మొక్కజొన్న తుప్పు వ్యాధి\",\n      \"top_predictions\": [{\"rank\": 1, \"class_key\": \"Maize__Rust\", \"disease\": \"Maize Common Rust\", \"confidence\": 0.871}],\n      \"inference_time_ms\": 38.7,\n      \"error\": null\n    }\n  ],\n  \"total_images\": 2,\n  \"successful\": 2,\n  \"failed\": 0,\n  \"total_inference_time_ms\": 83.4,\n  \"model_version\": \"1.0\",\n  \"demo_mode\": false\n}"
+            }
+          ]
+        },
+        {
+          "name": "POST /predict (Wrong API Key - 401)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-API-Key",
+                "value": "wrong-key",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": []
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{base_url}}/predict",
+              "host": ["{{base_url}}"],
+              "path": ["predict"]
+            },
+            "description": "Test: should return 401 Unauthorized with wrong API key."
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}

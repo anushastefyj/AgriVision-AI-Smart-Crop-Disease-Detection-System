@@ -1,0 +1,27 @@
+# ============================================================
+# AgriTech Backend — Python Dependencies
+# FastAPI server for crop disease detection
+# ============================================================
+
+# ── Web Framework ─────────────────────────────────────────
+fastapi>=0.111.0
+uvicorn[standard]>=0.29.0
+
+# ── Settings ──────────────────────────────────────────────
+pydantic>=2.7.0
+pydantic-settings>=2.2.1
+
+# ── Image Processing ──────────────────────────────────────
+Pillow>=10.3.0
+numpy>=1.26.4
+
+# ── ML / Model Inference ──────────────────────────────────
+# Use tensorflow-cpu on server to reduce RAM/disk footprint.
+# For local dev with GPU: swap to tensorflow>=2.16.0
+tensorflow-cpu>=2.16.0
+
+# ── HTTP Utilities ────────────────────────────────────────
+python-multipart>=0.0.9    # Required for FastAPI file uploads
+
+# ── Utilities ─────────────────────────────────────────────
+python-dotenv>=1.0.1       # Load .env files

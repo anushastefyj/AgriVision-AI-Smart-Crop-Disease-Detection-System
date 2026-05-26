@@ -1,0 +1,222 @@
+{
+  "Cotton__Bollworm": {
+    "display_name": "Cotton Bollworm",
+    "crop": "Cotton",
+    "disease": "Bollworm",
+    "is_healthy": false,
+    "severity_base": "High",
+    "symptoms": "Bored entry holes in squares and bolls, shedding of unopened flower buds, frass at larval entry points, distorted or rotting bolls.",
+    "treatment": "Apply Chlorpyrifos 20EC at 2ml/litre of water. Alternatively, use Spinosad 45SC at 0.3ml/litre or Bt-based biopesticide (Bacillus thuringiensis var. kurstaki) at 1.5g/litre. Spray in the evening for best efficacy.",
+    "prevention": "Deploy pheromone traps at 5 per acre for early detection. Plant Bt-cotton varieties where available. Practice intercropping with coriander or fennel to attract natural predators. Destroy crop residues after harvest.",
+    "organic_remedy": "Spray Neem Seed Kernel Extract (NSKE) 5% or neem oil 5ml/litre of water. Release Trichogramma egg parasitoids at 1.5 lakh/acre at first pest appearance."
+  },
+  "Cotton__Aphids": {
+    "display_name": "Cotton Aphids",
+    "crop": "Cotton",
+    "disease": "Aphids",
+    "is_healthy": false,
+    "severity_base": "Medium",
+    "symptoms": "Yellowing and curling of leaves, sticky honeydew deposits, sooty mould on leaf surface, stunted plant growth, presence of small soft-bodied insects on undersides of leaves.",
+    "treatment": "Spray Imidacloprid 17.8SL at 0.3ml/litre or Thiamethoxam 25WG at 0.3g/litre. For severe infestation apply Dimethoate 30EC at 2ml/litre. Avoid broad-spectrum insecticides that kill natural enemies.",
+    "prevention": "Encourage natural predators: ladybird beetles, lacewings, and syrphid flies. Use reflective mulch to repel aphids. Avoid excessive nitrogen fertilisation which promotes lush growth.",
+    "organic_remedy": "Release Chrysoperla carnea (lacewing) at 50,000 eggs/acre. Spray neem oil 3ml/litre or soap-water solution (5g/litre) to knock off aphids."
+  },
+  "Cotton__Yellow_Vein_Mosaic": {
+    "display_name": "Cotton Yellow Vein Mosaic",
+    "crop": "Cotton",
+    "disease": "Yellow Vein Mosaic",
+    "is_healthy": false,
+    "severity_base": "High",
+    "symptoms": "Yellowing of veins and surrounding leaf tissue, mosaic pattern on leaves, leaf puckering and rolling, stunted growth, premature boll drop.",
+    "treatment": "Remove and destroy all infected plants immediately to prevent spread. Control whitefly vector by spraying Imidacloprid 17.8SL at 0.3ml/litre or Acetamiprid 20SP at 0.2g/litre. There is no chemical cure once infected.",
+    "prevention": "Plant whitefly-resistant or tolerant cotton varieties. Install yellow sticky traps at 10 per acre. Apply neem oil as repellent. Rogue out infected plants within 30 days of sowing.",
+    "organic_remedy": "Spray NSKE 5% to manage whitefly vector. Use reflective silver polyethylene mulch to repel whiteflies. Grow barrier crops like maize or sorghum around cotton fields."
+  },
+  "Cotton__Healthy": {
+    "display_name": "Cotton (Healthy)",
+    "crop": "Cotton",
+    "disease": "Healthy",
+    "is_healthy": true,
+    "severity_base": "None",
+    "symptoms": "No disease symptoms. Plant exhibits normal dark-green foliage, well-developed bolls, and vigorous growth.",
+    "treatment": "No treatment required. Continue regular agronomic practices.",
+    "prevention": "Maintain proper irrigation schedule. Apply balanced NPK fertilisation. Monitor weekly for early pest or disease signs.",
+    "organic_remedy": "Continue preventive neem oil sprays (3ml/litre) fortnightly to maintain plant health and ward off pests."
+  },
+  "Groundnut__Tikka_Disease": {
+    "display_name": "Groundnut Tikka Disease",
+    "crop": "Groundnut",
+    "disease": "Tikka Disease",
+    "is_healthy": false,
+    "severity_base": "High",
+    "symptoms": "Small, dark brown circular spots with yellow halo on leaves (Early leaf spot). Larger dark spots with concentric rings on upper surface (Late leaf spot). Premature defoliation, reduced pod development.",
+    "treatment": "Spray Mancozeb 75WP at 2.5g/litre or Chlorothalonil 75WP at 2g/litre every 10–14 days. Alternatively apply Propiconazole 25EC at 1ml/litre for systemic control. Begin at first sign of symptoms.",
+    "prevention": "Use certified disease-free seeds. Treat seeds with Thiram or Carbendazim at 2g/kg before sowing. Practice crop rotation (avoid repeating groundnut in same field for 2 years). Maintain plant spacing for good air circulation.",
+    "organic_remedy": "Spray Copper Oxychloride 50WP at 3g/litre. Apply Trichoderma viride as soil treatment at 2.5kg/acre mixed with FYM 250kg."
+  },
+  "Groundnut__Rust": {
+    "display_name": "Groundnut Rust",
+    "crop": "Groundnut",
+    "disease": "Rust",
+    "is_healthy": false,
+    "severity_base": "Medium",
+    "symptoms": "Small, orange-brown pustules on lower leaf surface. Pustules rupture to release rust-coloured spores. Severe cases cause yellowing and leaf drop. Yield losses of 50–70% in severe outbreaks.",
+    "treatment": "Apply Propiconazole 25EC at 1ml/litre or Hexaconazole 5EC at 2ml/litre at first appearance of pustules. Repeat every 15 days. Improve field drainage to reduce humidity.",
+    "prevention": "Plant rust-resistant varieties (ICGV 86031, TMV 2). Avoid late planting. Maintain proper plant spacing. Remove infected crop debris after harvest.",
+    "organic_remedy": "Apply Sulphur 80WP at 3g/litre as preventive spray. Use Pseudomonas fluorescens at 5g/litre to suppress rust development."
+  },
+  "Groundnut__Leaf_Spot": {
+    "display_name": "Groundnut Leaf Spot",
+    "crop": "Groundnut",
+    "disease": "Leaf Spot",
+    "is_healthy": false,
+    "severity_base": "Medium",
+    "symptoms": "Circular to irregular dark brown spots on leaves. Spots may coalesce to form large necrotic areas. Yellow halo around spots. Premature defoliation in severe infections.",
+    "treatment": "Apply Copper Oxychloride 50WP at 3g/litre or Mancozeb 75WP at 2.5g/litre. For systemic control use Carbendazim 50WP at 1g/litre. Spray at 10–14 day intervals during wet weather.",
+    "prevention": "Rotate crops — avoid groundnut after groundnut. Use disease-free certified seed. Reduce leaf wetness by avoiding overhead irrigation. Remove plant debris promptly.",
+    "organic_remedy": "Spray Bordeaux Mixture (1%) as protective fungicide. Apply Trichoderma viride 2.5kg/acre as soil drench to reduce soilborne inoculum."
+  },
+  "Groundnut__Healthy": {
+    "display_name": "Groundnut (Healthy)",
+    "crop": "Groundnut",
+    "disease": "Healthy",
+    "is_healthy": true,
+    "severity_base": "None",
+    "symptoms": "No disease symptoms. Plant shows healthy green pinnate leaves, vigorous growth, and normal pod formation.",
+    "treatment": "No treatment required. Maintain regular field scouting.",
+    "prevention": "Apply gypsum at pod formation stage (200kg/acre). Ensure adequate calcium and boron nutrition. Scout weekly for early pest/disease detection.",
+    "organic_remedy": "Spray 2% fermented cow urine solution as a preventive tonic to boost plant immunity."
+  },
+  "RedGram__Wilt": {
+    "display_name": "Red Gram Wilt (Fusarium Wilt)",
+    "crop": "Red Gram",
+    "disease": "Wilt",
+    "is_healthy": false,
+    "severity_base": "High",
+    "symptoms": "Sudden wilting of entire plant or branches. Yellowing of lower leaves progressing upward. Brown internal stem discolouration when cut. Plant death within 7–10 days of symptoms appearing.",
+    "treatment": "There is no curative chemical for Fusarium wilt. Remove and destroy infected plants immediately. Drench surrounding soil with Carbendazim 50WP at 1g/litre or Trichoderma viride at 10g/litre to protect neighbouring plants.",
+    "prevention": "Grow wilt-resistant varieties (ICPL 87119, Maruti, BDN 2). Treat seeds with Trichoderma viride 4g/kg + Carbendazim 2g/kg. Avoid water-logging. Practice 3-year crop rotation.",
+    "organic_remedy": "Apply Trichoderma harzianum enriched FYM (2.5kg/100kg FYM) at sowing. Drench soil with Pseudomonas fluorescens 5g/litre as biocontrol."
+  },
+  "RedGram__Anthracnose": {
+    "display_name": "Red Gram Anthracnose",
+    "crop": "Red Gram",
+    "disease": "Anthracnose",
+    "is_healthy": false,
+    "severity_base": "Medium",
+    "symptoms": "Sunken, dark brown lesions on pods, stems, and leaves. Pink salmon-coloured spore masses in lesions during humid weather. Pod infection causes seed shrivelling and reduced germination.",
+    "treatment": "Apply Carbendazim 50WP at 1g/litre or Mancozeb 75WP at 2.5g/litre at first sign of disease. Repeat every 10 days during wet season. Avoid overhead irrigation.",
+    "prevention": "Use certified disease-free seed. Treat seed with Thiram 2g/kg before sowing. Maintain 45cm row spacing for air circulation. Remove infected plant debris.",
+    "organic_remedy": "Spray Copper Oxychloride 3g/litre as preventive. Apply Bacillus subtilis-based biofungicide at 5ml/litre for organic management."
+  },
+  "RedGram__Leaf_Curl": {
+    "display_name": "Red Gram Leaf Curl",
+    "crop": "Red Gram",
+    "disease": "Leaf Curl",
+    "is_healthy": false,
+    "severity_base": "Medium",
+    "symptoms": "Downward and inward curling of leaves. Leaf puckering, mosaic mottle, and yellowing. Stunted plant growth. Reduced pod set. Transmitted by thrips and mites as vectors.",
+    "treatment": "Control thrip vector with Imidacloprid 17.8SL at 0.3ml/litre or Spinosad 45SC at 0.3ml/litre. Remove and destroy infected plants. No curative treatment for the virus once infected.",
+    "prevention": "Spray insecticides at 15 days after germination to control vector thrips. Use silver reflective mulch to repel thrips. Plant at recommended spacing. Avoid late sowings.",
+    "organic_remedy": "Apply NSKE 5% spray to deter thrip vectors. Release predatory mite Amblyseius cucumeris at 25,000/acre for biological control."
+  },
+  "RedGram__Healthy": {
+    "display_name": "Red Gram (Healthy)",
+    "crop": "Red Gram",
+    "disease": "Healthy",
+    "is_healthy": true,
+    "severity_base": "None",
+    "symptoms": "No disease symptoms. Plant shows deep green trifoliate leaves, strong stem, and normal pod development.",
+    "treatment": "No treatment required. Continue routine crop management.",
+    "prevention": "Apply boron at flowering stage (0.2% borax). Monitor for pod borer (Maruca vitrata) during flowering. Scout weekly.",
+    "organic_remedy": "Spray Jeevamrutha (5% solution) fortnightly to promote plant health and soil microbiome."
+  },
+  "Chilli__Powdery_Mildew": {
+    "display_name": "Chilli Powdery Mildew",
+    "crop": "Chilli",
+    "disease": "Powdery Mildew",
+    "is_healthy": false,
+    "severity_base": "Medium",
+    "symptoms": "White powdery fungal growth on upper and lower leaf surfaces. Affected leaves turn yellow and drop. Severe infection causes premature fruit drop and reduced yield.",
+    "treatment": "Spray Wettable Sulphur 80WP at 3g/litre or Hexaconazole 5EC at 2ml/litre or Triadimefon 25WP at 1g/litre. Repeat at 10-day intervals. Spray in early morning or evening.",
+    "prevention": "Maintain optimum plant spacing (60×45cm) for air circulation. Avoid over-application of nitrogen. Remove infected leaves promptly. Choose powdery-mildew-tolerant varieties.",
+    "organic_remedy": "Spray baking soda solution (5g/litre + 2ml neem oil) as preventive. Spray milk diluted with water (1:9 ratio) weekly — effective biocontrol."
+  },
+  "Chilli__Tuta_Absoluta": {
+    "display_name": "Chilli Tuta Absoluta (South American Leafminer)",
+    "crop": "Chilli",
+    "disease": "Tuta Absoluta",
+    "is_healthy": false,
+    "severity_base": "High",
+    "symptoms": "Irregular leaf mines (tunnels) on leaves, blotch mining pattern. Damaged fruits with entry holes and larval frass inside. Distorted shoot tips. Severe wilting in heavy infestations.",
+    "treatment": "Apply Chlorantraniliprole 18.5SC at 0.3ml/litre or Spinosad 45SC at 0.3ml/litre or Emamectin Benzoate 5SG at 0.4g/litre. Rotate insecticide groups to prevent resistance.",
+    "prevention": "Install insect-proof net houses (40-mesh) for nursery. Deploy pheromone traps (1 per 100 sq.m). Remove and destroy infested plant material. Avoid consecutive planting without a break.",
+    "organic_remedy": "Apply Bt (Bacillus thuringiensis) at 1.5g/litre in evening. Release Necremnus artynes parasitoid. Install UV light traps at 1 per 2000 sq.m."
+  },
+  "Chilli__Anthracnose": {
+    "display_name": "Chilli Anthracnose (Fruit Rot)",
+    "crop": "Chilli",
+    "disease": "Anthracnose",
+    "is_healthy": false,
+    "severity_base": "High",
+    "symptoms": "Circular to oval sunken lesions on ripening or mature fruits. Lesions turn dark brown to black with concentric rings. Salmon-pink spore masses in centre of lesions during humid conditions. Fruit shrivelling and mummification.",
+    "treatment": "Apply Mancozeb 75WP 2.5g/litre + Carbendazim 50WP 1g/litre mixture. Use Azoxystrobin 23SC at 1ml/litre for systemic control. Begin spray at fruit development. Repeat every 7–10 days.",
+    "prevention": "Use hot-water seed treatment (52°C for 30 minutes) to eliminate seed-borne inoculum. Avoid mechanical injury to fruits during cultural operations. Harvest promptly when fruits ripen.",
+    "organic_remedy": "Spray Copper Oxychloride 3g/litre as protective fungicide. Dip harvested fruits in hot water (47°C for 15 min) post-harvest to reduce storage rot."
+  },
+  "Chilli__Healthy": {
+    "display_name": "Chilli (Healthy)",
+    "crop": "Chilli",
+    "disease": "Healthy",
+    "is_healthy": true,
+    "severity_base": "None",
+    "symptoms": "No disease symptoms. Plant exhibits bright green foliage, well-set fruits, and vigorous growth.",
+    "treatment": "No treatment required. Maintain regular irrigation and fertigation schedule.",
+    "prevention": "Apply calcium nitrate at fruit development to prevent blossom-end rot. Monitor for thrips and mites weekly. Use sticky traps for early pest detection.",
+    "organic_remedy": "Spray Panchagavya 3% (fermented cow products) weekly as growth promoter and immune booster."
+  },
+  "Maize__Turcicum_Leaf_Blight": {
+    "display_name": "Maize Turcicum Leaf Blight (Northern Corn Leaf Blight)",
+    "crop": "Maize",
+    "disease": "Turcicum Leaf Blight",
+    "is_healthy": false,
+    "severity_base": "High",
+    "symptoms": "Long, elliptical, tan-coloured lesions (3–15cm) with dark brown borders on leaves. Lesions start on lower leaves and progress upward. Severe infection causes entire leaf blight and early plant death.",
+    "treatment": "Apply Mancozeb 75WP at 2.5g/litre or Propiconazole 25EC at 1ml/litre at first appearance of lesions. Repeat every 10–14 days. Apply before tasselling for best protection.",
+    "prevention": "Plant resistant/tolerant hybrids (DKC 9144, NK 6240). Avoid late planting to escape peak disease pressure. Practice crop rotation with non-host crops. Manage crop residues by deep ploughing.",
+    "organic_remedy": "Spray Pseudomonas fluorescens 5g/litre as biological fungicide. Apply Trichoderma viride seed treatment 4g/kg to strengthen seedlings."
+  },
+  "Maize__Downy_Mildew": {
+    "display_name": "Maize Downy Mildew",
+    "crop": "Maize",
+    "disease": "Downy Mildew",
+    "is_healthy": false,
+    "severity_base": "High",
+    "symptoms": "Pale green to yellow striping on leaves. White downy growth on lower leaf surface. Stunted plant growth, incomplete ear development. 'Crazy top' (abnormal tassel proliferation) in severe cases. Systemic infection from seedling stage.",
+    "treatment": "Treat seeds with Metalaxyl 35WS at 6g/kg or Mefenoxam (Ridomil) 4g/kg before planting. Rogue out and destroy infected plants. Spray Metalaxyl 25WP at 2g/litre on remaining plants.",
+    "prevention": "Use downy-mildew-resistant hybrids. Avoid sowing in fields with previous disease history. Ensure good drainage. Rogue infected plants within 3 weeks of emergence.",
+    "organic_remedy": "Apply Trichoderma viride as soil treatment. Spray Copper Oxychloride 3g/litre as preventive on young crop. Avoid water stagnation around plant base."
+  },
+  "Maize__Rust": {
+    "display_name": "Maize Common Rust",
+    "crop": "Maize",
+    "disease": "Rust",
+    "is_healthy": false,
+    "severity_base": "Medium",
+    "symptoms": "Small, circular to elongate, brick-red to dark brown pustules on both leaf surfaces. Pustules rupture to release rust-coloured spores. Severe infection causes premature leaf senescence and reduced grain filling.",
+    "treatment": "Apply Propiconazole 25EC at 1ml/litre or Tebuconazole 25.9EC at 0.75ml/litre at first pustule appearance. Spray again after 14 days if disease progresses.",
+    "prevention": "Plant rust-resistant hybrids where available. Avoid planting near alternate hosts. Scout crop from knee-high stage onwards. Early-season infection more damaging — prioritise early management.",
+    "organic_remedy": "Spray Wettable Sulphur 80WP at 3g/litre as preventive. Apply Bacillus subtilis 5g/litre to suppress rust pustule development on young leaves."
+  },
+  "Maize__Healthy": {
+    "display_name": "Maize (Healthy)",
+    "crop": "Maize",
+    "disease": "Healthy",
+    "is_healthy": true,
+    "severity_base": "None",
+    "symptoms": "No disease symptoms. Plant shows dark green erect leaves, vigorous growth, and well-developed tassel and ear.",
+    "treatment": "No treatment required. Continue standard crop management.",
+    "prevention": "Apply nitrogen in split doses (50% basal, 25% at knee-high, 25% at tasselling). Scout weekly for FAW (Fall Armyworm) from seedling stage. Maintain weed-free field.",
+    "organic_remedy": "Spray 5% cow urine solution fortnightly as plant tonic. Apply Jeevamrutha at 200 litres/acre to enrich soil biology."
+  }
+}

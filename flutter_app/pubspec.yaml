@@ -1,0 +1,67 @@
+name: agritech_crop_doctor
+description: AI-powered crop disease detection app for farmers. Supports Telugu and English.
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.2.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  # ── State Management ──────────────────────────────────────────────────────
+  provider: ^6.1.2
+
+  # ── Camera & Image Picker ─────────────────────────────────────────────────
+  image_picker: ^1.1.2
+
+  # ── Firebase ──────────────────────────────────────────────────────────────
+  firebase_core: ^2.24.2
+  firebase_auth: ^4.15.3
+  cloud_firestore: ^4.13.6
+  firebase_storage: ^11.5.6
+
+  # ── Connectivity (Offline mode) ───────────────────────────────────────────
+  connectivity_plus: ^5.0.2
+
+  # ── Audio session (for TTS Volume routing) ────────────────────────────────
+  audio_session: ^0.1.18
+
+  # ── Networking ────────────────────────────────────────────────────────────
+  http: ^1.2.1
+
+  # ── Text to Speech (Telugu support) ──────────────────────────────────────
+  flutter_tts: ^4.0.2
+
+  # ── Local Storage ─────────────────────────────────────────────────────────
+  shared_preferences: ^2.3.2
+
+  # ── Fonts (Noto Sans Telugu) ──────────────────────────────────────────────
+  google_fonts: ^6.2.1
+
+  # ── Sharing (WhatsApp, etc.) ──────────────────────────────────────────────
+  share_plus: ^9.0.0
+
+  # ── UUID Generation ───────────────────────────────────────────────────────
+  uuid: ^4.4.2
+
+  # ── Path Utilities ────────────────────────────────────────────────────────
+  path_provider: ^2.1.4
+  path: ^1.9.0
+
+  # ── Icons ─────────────────────────────────────────────────────────────────
+  cupertino_icons: ^1.0.8
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^3.0.2
+
+flutter:
+  uses-material-design: true
+
+  assets:
+    - assets/images/
+
+  # Telugu font is loaded via google_fonts package (no local bundle needed)

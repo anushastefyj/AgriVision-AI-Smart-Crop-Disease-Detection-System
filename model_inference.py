@@ -1,0 +1,511 @@
+"""
+==============================================================================
+model_inference.py
+Crop Disease Detection - Inference Script
+==============================================================================
+
+Run single-image, batch, or folder inference with a trained model.
+
+Supports:
+  • .h5  (Keras saved model)
+  • .tflite  (TensorFlow Lite for mobile / embedded deployment)
+  • Saved Model directory format
+
+Usage examples:
+  # Single image (Keras .h5)
+  python model_inference.py --model crop_disease_model.h5 --image leaf.jpg
+
+  # Batch folder (TFLite)
+  python model_inference.py --model model.tflite --folder ./test_images/
+
+  # Show top-3 predictions
+  python model_inference.py --model crop_disease_model.h5 --image leaf.jpg --top_k 3
+
+  # Generate a result CSV for a folder
+  python model_inference.py --model crop_disease_model.h5 --folder ./test_images/ --csv results.csv
+
+==============================================================================
+"""
+
+import argparse
+import csv
+import json
+import logging
+import sys
+import time
+from pathlib import Path
+from typing import Dict, List, Optional, Tuple, Union
+
+import numpy as np
+
+# ── Optional imports (PIL, TF) ─────────────────────────────────────────────
+try:
+    from PIL import Image, UnidentifiedImageError
+except ImportError:
+    sys.exit("Pillow is required.  Run: pip install Pillow")
+
+try:
+    import tensorflow as tf
+    TF_AVAILABLE = True
+except ImportError:
+    TF_AVAILABLE = False
+
+# ── Logging ────────────────────────────────────────────────────────────────
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s  %(levelname)-8s  %(message)s",
+    datefmt="%Y-%m-%d %H:%M:%S",
+)
+logger = logging.getLogger(__name__)
+
+# ══════════════════════════════════════════════════════════════════════════════
+# CONSTANTS — keep in sync with data_preprocessing.py
+# ══════════════════════════════════════════════════════════════════════════════
+
+IMG_SIZE: Tuple[int, int] = (224, 224)
+
+DEFAULT_CLASS_NAMES: List[str] = [
+    "Cotton__Bollworm", "Cotton__Aphids", "Cotton__Yellow_Vein_Mosaic", "Cotton__Healthy",
+    "Groundnut__Tikka_Disease", "Groundnut__Rust", "Groundnut__Leaf_Spot", "Groundnut__Healthy",
+    "RedGram__Wilt", "RedGram__Anthracnose", "RedGram__Leaf_Curl", "RedGram__Healthy",
+    "Chilli__Powdery_Mildew", "Chilli__Tuta_Absoluta", "Chilli__Anthracnose", "Chilli__Healthy",
+    "Maize__Turcicum_Leaf_Blight", "Maize__Downy_Mildew", "Maize__Rust", "Maize__Healthy",
+]
+
+VALID_EXTENSIONS = {".jpg", ".jpeg", ".png", ".bmp", ".tiff", ".webp"}
+
+# Actionable recommendations per disease class
+TREATMENT_TIPS: Dict[str, str] = {
+    "Cotton__Bollworm":              "Apply spinosad or Bt-based insecticides; use pheromone traps.",
+    "Cotton__Aphids":                "Introduce natural predators (ladybirds); spray neem oil.",
+    "Cotton__Yellow_Vein_Mosaic":    "Remove infected plants; control whitefly vectors; use resistant varieties.",
+    "Cotton__Healthy":               "No action needed — plant appears healthy!",
+    "Groundnut__Tikka_Disease":      "Apply mancozeb fungicide at 0.25 % concentration every 10–14 days.",
+    "Groundnut__Rust":               "Spray chlorothalonil or propiconazole; improve field drainage.",
+    "Groundnut__Leaf_Spot":          "Apply copper-based fungicide; practice crop rotation.",
+    "Groundnut__Healthy":            "No action needed — plant appears healthy!",
+    "RedGram__Wilt":                 "Remove and destroy infected plants; treat soil with Trichoderma.",
+    "RedGram__Anthracnose":          "Apply carbendazim 0.05 %; avoid overhead irrigation.",
+    "RedGram__Leaf_Curl":            "Control thrips with imidacloprid; remove infected material.",
+    "RedGram__Healthy":              "No action needed — plant appears healthy!",
+    "Chilli__Powdery_Mildew":        "Spray wettable sulphur (2 g/L) or hexaconazole.",
+    "Chilli__Tuta_Absoluta":         "Use insect-proof nets; apply chlorantraniliprole.",
+    "Chilli__Anthracnose":           "Hot-water seed treatment; spray mancozeb + carbendazim mix.",
+    "Chilli__Healthy":               "No action needed — plant appears healthy!",
+    "Maize__Turcicum_Leaf_Blight":   "Plant resistant hybrids; apply mancozeb or propiconazole fungicide.",
+    "Maize__Downy_Mildew":           "Treat seeds with metalaxyl; remove infected plants early.",
+    "Maize__Rust":                   "Apply triazole fungicide at early rust appearance; choose resistant varieties.",
+    "Maize__Healthy":                "No action needed — plant appears healthy!",
+}
+
+
+# ══════════════════════════════════════════════════════════════════════════════
+# 1. CLASS MAP LOADING
+# ══════════════════════════════════════════════════════════════════════════════
+
+def load_class_names(class_map_path: Optional[str] = None) -> List[str]:
+    """
+    Load class names from a JSON file (generated by data_preprocessing.save_class_map)
+    or fall back to the hard-coded DEFAULT_CLASS_NAMES list.
+
+    Args:
+        class_map_path: Path to class_map.json.  Pass None to use defaults.
+
+    Returns:
+        List of class name strings.
+    """
+    if class_map_path and Path(class_map_path).exists():
+        with open(class_map_path, encoding="utf-8") as fh:
+            data = json.load(fh)
+        logger.info("Loaded %d class names from %s", len(data["class_names"]), class_map_path)
+        return data["class_names"]
+
+    logger.warning("class_map.json not found — using built-in class names (%d classes).",
+                   len(DEFAULT_CLASS_NAMES))
+    return DEFAULT_CLASS_NAMES
+
+
+# ══════════════════════════════════════════════════════════════════════════════
+# 2. IMAGE PREPROCESSING
+# ══════════════════════════════════════════════════════════════════════════════
+
+def preprocess_pil(
+    img: Image.Image,
+    size: Tuple[int, int] = IMG_SIZE,
+) -> np.ndarray:
+    """
+    Resize and apply MobileNetV2 pixel normalisation to a PIL Image.
+
+    Returns float32 numpy array of shape (1, H, W, 3), range [-1, 1].
+    """
+    img = img.convert("RGB").resize(size, Image.LANCZOS)
+    arr = np.array(img, dtype=np.float32)
+    # MobileNetV2 preprocess: [0, 255] → [-1, 1]
+    arr = (arr / 127.5) - 1.0
+    return arr[np.newaxis, ...]          # Add batch dimension
+
+
+def load_image(image_path: Union[str, Path]) -> np.ndarray:
+    """
+    Load and preprocess a single image from *image_path*.
+
+    Raises:
+        FileNotFoundError: if the file does not exist.
+        ValueError:        if the file is not a valid image.
+    """
+    path = Path(image_path)
+    if not path.exists():
+        raise FileNotFoundError(f"Image not found: {path}")
+    if path.suffix.lower() not in VALID_EXTENSIONS:
+        raise ValueError(f"Unsupported image format: {path.suffix}")
+
+    try:
+        img = Image.open(path)
+        return preprocess_pil(img)
+    except UnidentifiedImageError as exc:
+        raise ValueError(f"Cannot read image '{path}': {exc}") from exc
+
+
+# ══════════════════════════════════════════════════════════════════════════════
+# 3. MODEL LOADERS
+# ══════════════════════════════════════════════════════════════════════════════
+
+class KerasInferenceModel:
+    """Wrapper around a Keras .h5 or SavedModel for single / batch inference."""
+
+    def __init__(self, model_path: Union[str, Path]):
+        if not TF_AVAILABLE:
+            raise ImportError("TensorFlow is not installed.  pip install tensorflow")
+        path = Path(model_path)
+        if not path.exists():
+            raise FileNotFoundError(f"Model not found: {path}")
+
+        logger.info("Loading Keras model from %s …", path)
+        t0 = time.perf_counter()
+        self.model = tf.keras.models.load_model(str(path))
+        logger.info("Model loaded in %.2f s", time.perf_counter() - t0)
+
+    def predict(self, preprocessed_image: np.ndarray) -> np.ndarray:
+        """Return raw softmax probabilities, shape (1, num_classes)."""
+        return self.model.predict(preprocessed_image, verbose=0)
+
+
+class TFLiteInferenceModel:
+    """Wrapper around a .tflite file using the TFLite interpreter."""
+
+    def __init__(self, model_path: Union[str, Path]):
+        if not TF_AVAILABLE:
+            raise ImportError("TensorFlow is not installed.  pip install tensorflow")
+        path = Path(model_path)
+        if not path.exists():
+            raise FileNotFoundError(f"TFLite model not found: {path}")
+
+        logger.info("Loading TFLite model from %s …", path)
+        self.interpreter = tf.lite.Interpreter(model_path=str(path))
+        self.interpreter.allocate_tensors()
+
+        self._input_details  = self.interpreter.get_input_details()
+        self._output_details = self.interpreter.get_output_details()
+
+        # Determine expected dtype (float32 or uint8 for quantised models)
+        self._input_dtype = self._input_details[0]["dtype"]
+        logger.info("TFLite model loaded.  Input dtype: %s", self._input_dtype)
+
+    def predict(self, preprocessed_image: np.ndarray) -> np.ndarray:
+        """Run inference and return softmax probabilities."""
+        tensor = preprocessed_image.astype(self._input_dtype)
+        self.interpreter.set_tensor(self._input_details[0]["index"], tensor)
+        self.interpreter.invoke()
+        output = self.interpreter.get_tensor(self._output_details[0]["index"])
+        return output
+
+
+def load_model(model_path: Union[str, Path]):
+    """
+    Auto-detect model type from extension and return the appropriate wrapper.
+
+    Supported:
+        .tflite → TFLiteInferenceModel
+        .h5     → KerasInferenceModel
+        directory → KerasInferenceModel (SavedModel format)
+    """
+    path = Path(model_path)
+    ext  = path.suffix.lower()
+
+    if ext == ".tflite":
+        return TFLiteInferenceModel(path)
+    elif ext in {".h5", ".keras"} or path.is_dir():
+        return KerasInferenceModel(path)
+    else:
+        raise ValueError(
+            f"Unrecognised model format '{ext}'.  "
+            "Expected .h5, .keras, .tflite, or a SavedModel directory."
+        )
+
+
+# ══════════════════════════════════════════════════════════════════════════════
+# 4. INFERENCE LOGIC
+# ══════════════════════════════════════════════════════════════════════════════
+
+def predict_single(
+    model,
+    image_path: Union[str, Path],
+    class_names: List[str],
+    top_k: int = 1,
+    show_tip: bool = True,
+) -> List[Dict]:
+    """
+    Run inference on a single image and return a ranked list of predictions.
+
+    Args:
+        model:       Loaded inference model (Keras or TFLite wrapper).
+        image_path:  Path to the leaf image.
+        class_names: Ordered list of class name strings.
+        top_k:       Number of top predictions to return.
+        show_tip:    If True, include treatment tip in result.
+
+    Returns:
+        List of dicts: [{"rank", "class", "confidence", "tip"}, ...]
+    """
+    img_array = load_image(image_path)
+    t0 = time.perf_counter()
+    probs = model.predict(img_array)[0]          # shape: (num_classes,)
+    latency_ms = (time.perf_counter() - t0) * 1000
+
+    top_indices = np.argsort(probs)[::-1][:top_k]
+    results = []
+    for rank, idx in enumerate(top_indices, start=1):
+        cls_name = class_names[idx] if idx < len(class_names) else f"class_{idx}"
+        entry = {
+            "rank":       rank,
+            "class":      cls_name,
+            "confidence": float(probs[idx]),
+            "latency_ms": round(latency_ms, 2),
+        }
+        if show_tip:
+            entry["tip"] = TREATMENT_TIPS.get(cls_name, "Consult a local agronomist.")
+        results.append(entry)
+    return results
+
+
+def predict_batch(
+    model,
+    image_folder: Union[str, Path],
+    class_names: List[str],
+    top_k: int = 1,
+) -> List[Dict]:
+    """
+    Run inference on every image in *image_folder* and return aggregated results.
+
+    Args:
+        model:         Loaded inference model.
+        image_folder:  Directory containing leaf images.
+        class_names:   Ordered list of class name strings.
+        top_k:         Number of top predictions per image.
+
+    Returns:
+        List of result dicts, one entry per image.
+    """
+    folder = Path(image_folder)
+    if not folder.exists():
+        raise FileNotFoundError(f"Image folder not found: {folder}")
+
+    image_paths = [
+        p for p in sorted(folder.iterdir())
+        if p.is_file() and p.suffix.lower() in VALID_EXTENSIONS
+    ]
+
+    if not image_paths:
+        logger.warning("No valid images found in %s", folder)
+        return []
+
+    logger.info("Running inference on %d images …", len(image_paths))
+    all_results = []
+
+    for img_path in image_paths:
+        try:
+            preds = predict_single(model, img_path, class_names, top_k=top_k)
+            for pred in preds:
+                pred["image"] = img_path.name
+            all_results.extend(preds)
+        except (FileNotFoundError, ValueError) as exc:
+            logger.error("Skipping %s — %s", img_path.name, exc)
+
+    return all_results
+
+
+# ══════════════════════════════════════════════════════════════════════════════
+# 5. OUTPUT HELPERS
+# ══════════════════════════════════════════════════════════════════════════════
+
+def print_results(results: List[Dict], verbose: bool = True) -> None:
+    """Pretty-print prediction results to stdout."""
+    if not results:
+        print("No results to display.")
+        return
+
+    print("\n" + "═" * 65)
+    print("  CROP DISEASE DETECTION RESULTS")
+    print("═" * 65)
+
+    current_image = None
+    for r in results:
+        img_name = r.get("image", "single_image")
+        if img_name != current_image:
+            current_image = img_name
+            print(f"\n  📷  {img_name}")
+            print("  " + "─" * 60)
+
+        confidence_bar = "█" * int(r["confidence"] * 20) + "░" * (20 - int(r["confidence"] * 20))
+        print(f"  #{r['rank']}  {r['class']:<35s}  {r['confidence']*100:5.1f} %  {confidence_bar}")
+
+        if verbose and "tip" in r:
+            print(f"       💡 {r['tip']}")
+
+        if "latency_ms" in r and r["rank"] == 1:
+            print(f"       ⏱  Inference time: {r['latency_ms']:.1f} ms")
+
+    print("\n" + "═" * 65 + "\n")
+
+
+def save_results_csv(results: List[Dict], output_path: Union[str, Path]) -> None:
+    """Write prediction results to a CSV file."""
+    if not results:
+        logger.warning("No results to save.")
+        return
+
+    fieldnames = ["image", "rank", "class", "confidence", "latency_ms", "tip"]
+    with open(output_path, "w", newline="", encoding="utf-8") as fh:
+        writer = csv.DictWriter(fh, fieldnames=fieldnames, extrasaction="ignore")
+        writer.writeheader()
+        writer.writerows(results)
+    logger.info("Results saved → %s", output_path)
+
+
+# ══════════════════════════════════════════════════════════════════════════════
+# 6. VISUALISATION
+# ══════════════════════════════════════════════════════════════════════════════
+
+def visualize_prediction(
+    image_path: Union[str, Path],
+    results: List[Dict],
+    top_k: int = 5,
+) -> None:
+    """
+    Display the input image alongside a horizontal confidence bar chart.
+
+    Requires matplotlib — silently skips if not installed.
+    """
+    try:
+        import matplotlib.pyplot as plt
+        import matplotlib.patches as mpatches
+    except ImportError:
+        logger.warning("matplotlib not installed — skipping visualisation.")
+        return
+
+    # Limit to top_k
+    results = results[:top_k]
+
+    fig, axes = plt.subplots(1, 2, figsize=(12, 5),
+                             gridspec_kw={"width_ratios": [1, 1.6]})
+
+    # ── Left: input image ───────────────────────────────────────────────────
+    ax_img = axes[0]
+    img = Image.open(image_path).convert("RGB")
+    ax_img.imshow(img)
+    ax_img.set_title(Path(image_path).name, fontsize=10, fontweight="bold")
+    ax_img.axis("off")
+
+    # ── Right: confidence bars ───────────────────────────────────────────────
+    ax_bar = axes[1]
+    colors = ["#2ecc71" if "Healthy" in r["class"] else "#e74c3c"
+              for r in results]
+    labels     = [r["class"].replace("__", "\n") for r in results]
+    confidences = [r["confidence"] * 100 for r in results]
+
+    bars = ax_bar.barh(labels[::-1], confidences[::-1],
+                       color=colors[::-1], edgecolor="white", height=0.55)
+    ax_bar.set_xlim(0, 105)
+    ax_bar.set_xlabel("Confidence (%)", fontsize=10)
+    ax_bar.set_title("Top Predictions", fontsize=11, fontweight="bold")
+
+    for bar, conf in zip(bars, confidences[::-1]):
+        ax_bar.text(conf + 1, bar.get_y() + bar.get_height() / 2,
+                    f"{conf:.1f} %", va="center", fontsize=9)
+
+    top = results[0]
+    fig.suptitle(
+        f"Detected: {top['class']}  ({top['confidence']*100:.1f} %)",
+        fontsize=13, fontweight="bold", y=1.01,
+    )
+    plt.tight_layout()
+    plt.show()
+
+
+# ══════════════════════════════════════════════════════════════════════════════
+# 7. CLI ENTRY POINT
+# ══════════════════════════════════════════════════════════════════════════════
+
+def parse_args() -> argparse.Namespace:
+    parser = argparse.ArgumentParser(
+        description="Crop Disease Detection — Inference Script",
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+        epilog=__doc__,
+    )
+    # Required
+    parser.add_argument("--model",  required=True,
+                        help="Path to .h5, .tflite, or SavedModel directory.")
+    # Input — mutually exclusive
+    group = parser.add_mutually_exclusive_group(required=True)
+    group.add_argument("--image",  help="Path to a single leaf image.")
+    group.add_argument("--folder", help="Path to a folder of leaf images.")
+    # Options
+    parser.add_argument("--class_map", default="class_map.json",
+                        help="Path to class_map.json (default: class_map.json).")
+    parser.add_argument("--top_k", type=int, default=3,
+                        help="Number of top predictions to show (default: 3).")
+    parser.add_argument("--csv", default=None,
+                        help="If set, save results to this CSV file path.")
+    parser.add_argument("--no_plot", action="store_true",
+                        help="Disable matplotlib visualisation.")
+    parser.add_argument("--quiet", action="store_true",
+                        help="Suppress verbose tip messages.")
+    return parser.parse_args()
+
+
+def main() -> None:
+    args = parse_args()
+
+    # ── Load class names ────────────────────────────────────────────────────
+    class_names = load_class_names(args.class_map)
+
+    # ── Load model ──────────────────────────────────────────────────────────
+    try:
+        model = load_model(args.model)
+    except (FileNotFoundError, ValueError, ImportError) as exc:
+        sys.exit(f"ERROR loading model: {exc}")
+
+    # ── Run inference ────────────────────────────────────────────────────────
+    if args.image:
+        try:
+            results = predict_single(model, args.image, class_names,
+                                     top_k=args.top_k, show_tip=True)
+        except (FileNotFoundError, ValueError) as exc:
+            sys.exit(f"ERROR: {exc}")
+
+        print_results(results, verbose=not args.quiet)
+
+        if not args.no_plot:
+            visualize_prediction(args.image, results, top_k=args.top_k)
+
+    else:  # folder mode
+        results = predict_batch(model, args.folder, class_names, top_k=args.top_k)
+        print_results(results, verbose=not args.quiet)
+
+    # ── Save CSV ─────────────────────────────────────────────────────────────
+    if args.csv:
+        save_results_csv(results, args.csv)
+
+
+if __name__ == "__main__":
+    main()

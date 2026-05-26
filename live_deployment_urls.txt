@@ -1,0 +1,2 @@
+BACKEND_URL=https://crop-disease-api.onrender.com
+PLAY_STORE_INTERNAL=https://play.google.com/apps/internaltest/

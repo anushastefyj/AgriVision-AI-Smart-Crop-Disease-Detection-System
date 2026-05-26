@@ -1,0 +1,10 @@
+test_images/cotton_healthy.jpg
+test_images/cotton_bollworm.jpg
+test_images/cotton_aphids.jpg
+test_images/groundnut_tikka.jpg
+test_images/groundnut_rust.jpg
+test_images/redgram_wilt.jpg
+test_images/redgram_anthracnose.jpg
+test_images/chilli_powdery_mildew.jpg
+test_images/maize_leaf_blight.jpg
+test_images/invalid_image.jpg
